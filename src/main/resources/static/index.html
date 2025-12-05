@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Personal Expense Tracker</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #0f172a;
+            color: #e5e7eb;
+        }
+
+        .app-container {
+            max-width: 960px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #020617;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.9);
+        }
+
+        h1 {
+            margin: 0 0 4px;
+            font-size: 26px;
+        }
+
+        .subtitle {
+            color: #9ca3af;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(0, 1.2fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 800px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: #020617;
+            border-radius: 12px;
+            border: 1px solid #1f2937;
+            padding: 16px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .card-header h2 {
+            font-size: 18px;
+            margin: 0;
+        }
+
+        .stats {
+            display: flex;
+            gap: 16px;
+            font-size: 14px;
+            color: #9ca3af;
+        }
+
+        .stats span strong {
+            color: #f9fafb;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 4px;
+            color: #9ca3af;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #374151;
+            background: #020617;
+            color: #e5e7eb;
+            font-size: 14px;
+            outline: none;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+        }
+
+        textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .form-row {
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #22c55e, #16a34a);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #111827;
+            color: #e5e7eb;
+            border: 1px solid #374151;
+        }
+
+        .btn-danger {
+            background: #b91c1c;
+            color: #f9fafb;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th, td {
+            padding: 8px 6px;
+            border-bottom: 1px solid #111827;
+            text-align: left;
+        }
+
+        th {
+            font-weight: 500;
+            color: #9ca3af;
+            background: #020617;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        tr:nth-child(even) td {
+            background: #020617;
+        }
+
+        tr:hover td {
+            background: #030712;
+        }
+
+        .amount-cell {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .date-cell {
+            white-space: nowrap;
+        }
+
+        .category-pill {
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(59, 130, 246, 0.15);
+            color: #bfdbfe;
+            font-size: 11px;
+            display: inline-block;
+        }
+
+        .message {
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .message.error {
+            color: #fecaca;
+        }
+
+        .message.success {
+            color: #bbf7d0;
+        }
+
+        .message.muted {
+            color: #6b7280;
+        }
+
+        .table-wrapper {
+            max-height: 400px;
+            overflow: auto;
+            border-radius: 8px;
+            border: 1px solid #111827;
+        }
+
+        .actions-cell {
+            white-space: nowrap;
+            display: flex;
+            gap: 6px;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #111827;
+            color: #e5e7eb;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <header>
+        <h1>Personal Expense Tracker</h1>
+        <div class="subtitle">Simple Spring Boot + Vanilla JS app to track your spending.</div>
+    </header>
+
+    <div class="layout">
+        <!-- LEFT: LIST -->
+        <section class="card">
+            <div class="card-header">
+                <h2>Expenses</h2>
+                <div class="stats">
+                    <span>Total items: <strong id="stat-count">0</strong></span>
+                    <span>Total spent: <strong id="stat-sum">₹0</strong></span>
+                </div>
+            </div>
+
+            <div id="list-message" class="message muted"></div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th class="amount-cell">Amount</th>
+                        <th class="date-cell">Date</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody id="expenses-body">
+                    <!-- rows injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- RIGHT: FORM -->
+        <section class="card">
+            <div class="card-header">
+                <h2 id="form-title">Add Expense</h2>
+                <span id="edit-badge" class="badge" style="display:none;">
+                    Editing <span id="edit-id"></span>
+                </span>
+            </div>
+
+            <div id="form-message" class="message"></div>
+
+            <form id="expense-form">
+                <!-- hidden for edit mode -->
+                <input type="hidden" id="expense-id">
+
+                <div class="form-row">
+                    <label for="title">Title *</label>
+                    <input type="text" id="title" required placeholder="e.g. Pizza, Uber ride, Internet bill">
+                </div>
+
+                <div class="form-row">
+                    <label for="description">Description</label>
+                    <textarea id="description" placeholder="Optional details"></textarea>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-row">
+                        <label for="amount">Amount (₹) *</label>
+                        <input type="number" min="0" step="0.01" id="amount" required>
+                    </div>
+                    <div class="form-row">
+                        <label for="category">Category *</label>
+                        <input type="text" id="category" required placeholder="Food, Travel, Bills...">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <label for="date">Date *</label>
+                    <input type="date" id="date" required>
+                </div>
+
+                <div style="display:flex; gap:10px; margin-top:10px;">
+                    <button type="submit" class="btn btn-primary" id="submit-btn">
+                        Save expense
+                    </button>
+                    <button type="button" class="btn btn-secondary" id="reset-btn">
+                        Clear / New
+                    </button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <footer>
+        Backend: Spring Boot @ <code>/api/expenses</code> • Frontend: HTML + CSS + JS
+    </footer>
+</div>
+
+<script>
+    const API_BASE = '/api/expenses'; // same origin as backend
+
+    const expensesBody = document.getElementById('expenses-body');
+    const listMessage = document.getElementById('list-message');
+    const formMessage = document.getElementById('form-message');
+
+    const form = document.getElementById('expense-form');
+    const idInput = document.getElementById('expense-id');
+    const titleInput = document.getElementById('title');
+    const descInput = document.getElementById('description');
+    const amountInput = document.getElementById('amount');
+    const categoryInput = document.getElementById('category');
+    const dateInput = document.getElementById('date');
+    const submitBtn = document.getElementById('submit-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const formTitle = document.getElementById('form-title');
+    const editBadge = document.getElementById('edit-badge');
+    const editIdSpan = document.getElementById('edit-id');
+
+    const statCount = document.getElementById('stat-count');
+    const statSum = document.getElementById('stat-sum');
+
+    function setTodayDate() {
+        const today = new Date().toISOString().slice(0, 10);
+        dateInput.value = today;
+    }
+
+    function setFormModeCreate() {
+        idInput.value = '';
+        formTitle.textContent = 'Add Expense';
+        submitBtn.textContent = 'Save expense';
+        editBadge.style.display = 'none';
+        formMessage.textContent = '';
+        formMessage.className = 'message';
+        setTodayDate();
+    }
+
+    function setFormModeEdit(expense) {
+        idInput.value = expense.id;
+        titleInput.value = expense.title || '';
+        descInput.value = expense.description || '';
+        amountInput.value = expense.amount;
+        categoryInput.value = expense.category || '';
+        dateInput.value = expense.date;
+
+        formTitle.textContent = 'Edit Expense';
+        submitBtn.textContent = 'Update expense';
+        editIdSpan.textContent = '#' + expense.id;
+        editBadge.style.display = 'inline-flex';
+        formMessage.textContent = '';
+        formMessage.className = 'message';
+    }
+
+    async function fetchExpenses() {
+        listMessage.textContent = 'Loading...';
+        listMessage.className = 'message muted';
+        expensesBody.innerHTML = '';
+
+        try {
+            const res = await fetch(API_BASE);
+            if (!res.ok) throw new Error('Failed to load');
+
+            const data = await res.json();
+            renderExpenses(data);
+            updateStats(data);
+
+            if (data.length === 0) {
+                listMessage.textContent = 'No expenses yet. Add your first one on the right.';
+                listMessage.className = 'message muted';
+            } else {
+                listMessage.textContent = '';
+            }
+        } catch (err) {
+            console.error(err);
+            listMessage.textContent = 'Error loading expenses from server.';
+            listMessage.className = 'message error';
+        }
+    }
+
+    function renderExpenses(expenses) {
+        expensesBody.innerHTML = '';
+        expenses.forEach(exp => {
+            const tr = document.createElement('tr');
+
+            const titleTd = document.createElement('td');
+            titleTd.textContent = exp.title;
+            tr.appendChild(titleTd);
+
+            const categoryTd = document.createElement('td');
+            const catSpan = document.createElement('span');
+            catSpan.className = 'category-pill';
+            catSpan.textContent = exp.category || 'Other';
+            categoryTd.appendChild(catSpan);
+            tr.appendChild(categoryTd);
+
+            const amountTd = document.createElement('td');
+            amountTd.className = 'amount-cell';
+            amountTd.textContent = '₹' + Number(exp.amount).toFixed(2);
+            tr.appendChild(amountTd);
+
+            const dateTd = document.createElement('td');
+            dateTd.className = 'date-cell';
+            dateTd.textContent = exp.date;
+            tr.appendChild(dateTd);
+
+            const actionsTd = document.createElement('td');
+            actionsTd.className = 'actions-cell';
+
+            const editBtn = document.createElement('button');
+            editBtn.className = 'btn btn-secondary btn-sm';
+            editBtn.textContent = 'Edit';
+            editBtn.onclick = () => setFormModeEdit(exp);
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.className = 'btn btn-danger btn-sm';
+            deleteBtn.textContent = 'Delete';
+            deleteBtn.onclick = () => handleDelete(exp.id);
+
+            actionsTd.appendChild(editBtn);
+            actionsTd.appendChild(deleteBtn);
+            tr.appendChild(actionsTd);
+
+            expensesBody.appendChild(tr);
+        });
+    }
+
+    function updateStats(expenses) {
+        statCount.textContent = expenses.length;
+        const total = expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+        statSum.textContent = '₹' + total.toFixed(2);
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const payload = {
+            title: titleInput.value.trim(),
+            description: descInput.value.trim(),
+            amount: Number(amountInput.value),
+            category: categoryInput.value.trim(),
+            date: dateInput.value
+        };
+
+        if (!payload.title || !payload.category || !payload.date || !payload.amount || payload.amount <= 0) {
+            formMessage.textContent = 'Please fill required fields with valid values.';
+            formMessage.className = 'message error';
+            return;
+        }
+
+        const id = idInput.value;
+        const isEdit = !!id;
+        const url = isEdit ? `${API_BASE}/${id}` : API_BASE;
+        const method = isEdit ? 'PUT' : 'POST';
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = isEdit ? 'Updating...' : 'Saving...';
+
+        try {
+            const res = await fetch(url, {
+                method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (!res.ok) {
+                const text = await res.text();
+                throw new Error(text || 'Request failed');
+            }
+
+            formMessage.textContent = isEdit ? 'Expense updated.' : 'Expense added.';
+            formMessage.className = 'message success';
+
+            await fetchExpenses();
+
+            if (!isEdit) {
+                form.reset();
+                setFormModeCreate();
+            }
+        } catch (err) {
+            console.error(err);
+            formMessage.textContent = 'Error saving expense.';
+            formMessage.className = 'message error';
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = isEdit ? 'Update expense' : 'Save expense';
+        }
+    });
+
+    resetBtn.addEventListener('click', () => {
+        form.reset();
+        setFormModeCreate();
+    });
+
+    async function handleDelete(id) {
+        const ok = confirm(`Delete expense #${id}?`);
+        if (!ok) return;
+
+        try {
+            const res = await fetch(`${API_BASE}/${id}`, { method: 'DELETE' });
+            if (!res.ok && res.status !== 204) {
+                throw new Error('Failed to delete');
+            }
+            await fetchExpenses();
+        } catch (err) {
+            console.error(err);
+            alert('Error deleting expense.');
+        }
+    }
+
+    // init
+    setTodayDate();
+    setFormModeCreate();
+    fetchExpenses();
+</script>
+</body>
+</html>
